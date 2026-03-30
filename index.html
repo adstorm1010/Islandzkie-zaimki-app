@@ -1,140 +1,91 @@
-<!DOCTYPE html><html lang="pl">
+<!DOCTYPE html>
+<html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fornafn - Islandzkie Zaimki</title><style>
-:root {
-    --bg-color: #0f111a;
-    --card-bg: #1a1d2b;
-    --text-main: #fff;
-    --text-dim: #8b949e;
-    --blue: #3b82f6;
-    --purple: #a855f7;
-    --green: #22c55e;
-    --orange: #f97316;
-    --red: #ef4444;
-}
-
-body {
-    background-color: var(--bg-color);
-    color: var(--text-main);
-    font-family: sans-serif;
-    margin: 0;
-    padding: 20px;
-    text-align: center;
-}
-
-button {
-    padding: 15px;
-    margin: 10px;
-    border-radius: 10px;
-    border: none;
-    font-size: 16px;
-}
-
-.opt {
-    display: block;
-    width: 100%;
-    max-width: 400px;
-    margin: 10px auto;
-    background: #242938;
-    color: white;
-}
-
-.correct { background: var(--green); }
-.wrong { background: var(--red); }
-
-#sentence { font-size: 22px; }
-#translation { color: var(--text-dim); }
-</style></head><body><h1>Islandzki Quiz</h1><div id="start">
-<button onclick="startQuiz()">Rozpocznij test</button>
-</div><div id="quiz" style="display:none;">
-<p id="counter"></p><h2 id="sentence"></h2>
-<p id="translation"></p><div id="options"></div><button onclick="next()">Dalej</button>
-
-</div><div id="result" style="display:none;">
-<h2 id="score"></h2>
-<button onclick="location.reload()">Jeszcze raz</button>
-</div><script>
-
-const DATA = [
-{pl:"ja", nom:"ég", acc:"mig", dat:"mér", gen:"mín", ex_is:"Hann sér ___", ex_pl:"On widzi mnie"},
-{pl:"ty", nom:"þú", acc:"þig", dat:"þér", gen:"þín", ex_is:"Ég elska ___", ex_pl:"Ja kocham ciebie"},
-{pl:"on", nom:"hann", acc:"hann", dat:"honum", gen:"hans", ex_is:"Ég sé ___", ex_pl:"Widzę go"},
-{pl:"ona", nom:"hún", acc:"hana", dat:"henni", gen:"hennar", ex_is:"Ég þekki ___", ex_pl:"Znam ją"},
-{pl:"my", nom:"við", acc:"okkur", dat:"okkur", gen:"okkar", ex_is:"Þeir sjá ___", ex_pl:"Oni widzą nas"},
-{pl:"wy", nom:"þið", acc:"ykkur", dat:"ykkur", gen:"ykkar", ex_is:"Ég sakna ___", ex_pl:"Tęsknię za wami"}
-];
-
-let questions = [];
-let index = 0;
-let score = 0;
-
-function startQuiz() {
-document.getElementById("start").style.display="none";
-document.getElementById("quiz").style.display="block";
-
-questions = [];
-
-DATA.forEach(p => {
-["nom","acc","dat","gen"].forEach(c => {
-questions.push({p,c});
-});
-});
-
-questions.sort(()=>Math.random()-0.5);
-questions = questions.slice(0,20);
-
-showQuestion();
-}
-
-function showQuestion() {
-const q = questions[index];
-const p = q.p;
-
-document.getElementById("counter").innerText = (index+1)+"/20";
-
-document.getElementById("sentence").innerText = p.ex_is.replace("___","_____");
-document.getElementById("translation").innerText = p.ex_pl;
-
-const options = [
-{label:"Mianownik (Nefnifall)", value:p.nom},
-{label:"Biernik (Þolfall)", value:p.acc},
-{label:"Celownik (Þágufall)", value:p.dat},
-{label:"Dopełniacz (Eignarfall)", value:p.gen},
-];
-
-const container = document.getElementById("options");
-container.innerHTML="";
-
-options.forEach(o=>{
-const btn = document.createElement("button");
-btn.className="opt";
-btn.innerText = o.value + " — " + o.label;
-
-btn.onclick = ()=>{
-if(o.value===p[q.c]){
-btn.classList.add("correct");
-score++;
-} else {
-btn.classList.add("wrong");
-}
-};
-
-container.appendChild(btn);
-});
-}
-
-function next(){
-index++;
-if(index>=20){
-document.getElementById("quiz").style.display="none";
-document.getElementById("result").style.display="block";
-document.getElementById("score").innerText = "Wynik: "+score+"/20";
-} else {
-showQuestion();
-}
-}
-
-</script></body>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fornafn - Islandzkie Zaimki</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --card-bg: #1a1d2b;
+            --text-main: #fff;
+            --text-dim: #8b949e;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+            --green: #22c55e;
+            --orange: #f97316;
+            --red: #ef4444;
+            --btn-active: #1d4ed8;
+            --btn-inactive: #242938;
+        }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: -apple-system, sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .app-header { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; margin-right: auto; margin-left: 10px; }
+        .logo { width: 50px; height: 50px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+        .logo-shape { height: 12px; border-radius: 6px; }
+        .logo-part1 { width: 25px; background: linear-gradient(135deg, var(--blue), var(--purple)); }
+        .logo-part2 { width: 50px; background: linear-gradient(135deg, var(--green), var(--orange)); }
+        .logo-part3 { width: 35px; background: var(--blue); }
+        .header-main { color: #fff; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 2.6em; margin: 0; }
+        .nav { display: flex; gap: 10px; margin-bottom: 25px; }
+        .nav button { padding: 10px 25px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-active { background-color: var(--btn-active); color: white; }
+        .btn-inactive { background-color: var(--btn-inactive); color: var(--text-dim); }
+        .legend-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; width: 100%; max-width: 550px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; }
+        .legend-item { font-size: 14px; display: flex; align-items: center; gap: 12px; font-weight: 500; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .table-container { width: 100%; max-width: 550px; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        table { width: 100%; border-collapse: collapse; background: var(--card-bg); font-size: 14px; }
+        th, td { padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: left; }
+        #quiz-view { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: var(--bg-color); z-index: 100; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .quiz-card { background: var(--card-bg); padding: 25px; border-radius: 20px; width: 100%; max-width: 500px; display: flex; flex-direction: column; }
+        .opt { display: block; width: 100%; padding: 16px; margin: 10px 0; background: #242938; color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: left; cursor: pointer; }
+        .opt.correct { border: 2px solid var(--green) !important; background: transparent; }
+        .opt.wrong { border: 2px solid var(--red) !important; background: transparent; }
+        .btn-next { display: none; width: 100%; margin-top: 20px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border-radius: 12px; padding: 16px; font-weight: bold; border: none; }
+        .btn-exit { background: transparent; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; padding: 10px 15px; margin-top: 20px; align-self: center; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="main-view" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="app-header"><div class="logo"><div class="logo-part1 logo-shape"></div><div class="logo-part2 logo-shape"></div><div class="logo-part3 logo-shape"></div></div><div class="header-text"><p style="color: #8b949e; margin:0; font-size: 0.7em;">ÍSLENSKA</p><h1 class="header-main">Fornafn</h1><p style="color: #8b949e; margin:0;">- zaimki osobowe</p></div></div>
+        <div class="nav"><button id="nav-tabela" class="btn-active" onclick="toggleView('tabela')">Tabela</button><button id="nav-test" class="btn-inactive" onclick="toggleView('test')">Test</button><button id="nav-results" class="btn-inactive" onclick="toggleView('results')">Wyniki</button></div>
+        <div id="tabela-section" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="legend-container">
+                <div class="legend-item"><div class="dot" style="background: var(--blue)"></div><span style="width: 100px; color: var(--blue)">Mianownik</span> <span style="color:var(--text-dim)">Nefnifall</span></div>
+                <div class="legend-item"><div class="dot" style="background: var(--purple)"></div><span style="width: 100px; color: var(--purple)">Biernik</span> <span style="color:var(--text-dim)">Þolfall</span></div>
+                <div class="legend-item"><div class="dot" style="background: var(--green)"></div><span style="width: 100px; color: var(--green)">Celownik</span> <span style="color:var(--text-dim)">Þágufall</span></div>
+                <div class="legend-item"><div class="dot" style="background: var(--orange)"></div><span style="width: 100px; color: var(--orange)">Dopełniacz</span> <span style="color:var(--text-dim)">Eignarfall</span></div>
+            </div>
+            <div class="table-container"><table><thead><tr><th>ZNACZENIE</th><th>Nef.</th><th>Þol.</th><th>Þág.</th><th>Eig.</th></tr></thead><tbody id="table-body"></tbody></table></div>
+        </div>
+        <div id="results-view" style="display:none; width:100%; max-width:500px;"><div class="table-container"><table style="width:100%;"><thead><tr><th>Data</th><th>Wynik</th><th>%</th></tr></thead><tbody id="results-body"></tbody></table></div></div>
+    </div>
+    <div id="quiz-view"><div class="quiz-card"><div class="counter">Pytanie <span id="current-q"></span> / 10</div><div style="margin: 20px 0; text-align:center;"><h2 id="sentence"></h2><p id="translation" style="color: var(--text-dim); font-style: italic;"></p></div><div id="options"></div><button id="next-btn" class="btn-next" onclick="nextQuestion()">Dalej ➔</button><button class="btn-exit" onclick="exitQuiz()">Wyjście</button></div></div>
+<script>
+    const PRONOUNS = [
+        {pl: "Ja", nom:"ég", acc:"mig", dat:"mér", gen:"mín"}, {pl: "Ty", nom:"þú", acc:"þig", dat:"þér", gen:"þín"},
+        {pl: "On", nom:"hann", acc:"hann", dat:"honum", gen:"hans"}, {pl: "Ona", nom:"hún", acc:"hana", dat:"henni", gen:"hennar"},
+        {pl: "To / Ono", nom:"það", acc:"það", dat:"því", gen:"þess"}, {pl: "My", nom:"við", acc:"okkur", dat:"okkur", gen:"okkar"},
+        {pl: "Wy", nom:"þið", acc:"ykkur", dat:"ykkur", gen:"ykkar"}, {pl: "Oni (m)", nom:"þeir", acc:"þá", dat:"þeim", gen:"þeirra"},
+        {pl: "One (f)", nom:"þær", acc:"þær", dat:"þeim", gen:"þeirra"}, {pl: "Oni/Ono (n)", nom:"þau", acc:"þau", dat:"þeim", gen:"þeirra"}
+    ];
+    const QUIZ_DATA = [
+        {idx:0, nom:{s:"___ bý í Reykjavík.", t:"Ja mieszkam w Reykjavíku."}, acc:{s:"Hann sér ___.", t:"On mnie widzi."}, dat:{s:"Gefðu ___ þetta.", t:"Daj mi to."}, gen:{s:"Hún saknar ___.", t:"Ona za mną tęskni."}},
+        {idx:1, nom:{s:"Hvað ert ___ að gera?", t:"Co ty robisz?"}, acc:{s:"Ég elska ___.", t:"Ja kocham ciebie."}, dat:{s:"Ég hjálpa ___.", t:"Ja tobie pomagam."}, gen:{s:"Ég sakna ___.", t:"Ja tęsknię za tobą."}},
+        {idx:2, nom:{s:"___ er hér.", t:"On tutaj jest."}, acc:{s:"Ég sé ___.", t:"Ja go widzę."}, dat:{s:"Gafstu ___ bók?", t:"Dałeś mu książkę?"}, gen:{s:"Bíllinn er ___.", t:"Samochód jest jego."}},
+        {idx:3, nom:{s:"___ er úti.", t:"Ona jest na zewnątrz."}, acc:{s:"Ég þekki ___.", t:"Ja ją znam."}, dat:{s:"Hann svarar ___.", t:"On jej odpowiada."}, gen:{s:"Þetta jest ___.", t:"To jest jej."}}
+    ];
+    let qSet = [], qIdx = 0, qScore = 0, answered = false;
+    function renderTable() { document.getElementById('table-body').innerHTML = PRONOUNS.map(p => `<tr><td style="color:#8b949e">${p.pl}</td><td style="color:var(--blue); font-weight:600">${p.nom}</td><td style="color:var(--purple); font-weight:600">${p.acc}</td><td style="color:var(--green); font-weight:600">${p.dat}</td><td style="color:var(--orange); font-weight:600">${p.gen}</td></tr>`).join(''); }
+    function toggleView(v) { document.getElementById('main-view').style.display = v==='test'?'none':'flex'; document.getElementById('quiz-view').style.display = v==='test'?'flex':'none'; document.getElementById('tabela-section').style.display = v==='tabela'?'flex':'none'; document.getElementById('results-view').style.display = v==='results'?'flex':'none'; document.querySelectorAll('.nav button').forEach(b => b.className='btn-inactive'); if(v!=='test') { document.getElementById('nav-'+v).className='btn-active'; if(v==='results') renderResults(); } else startQuiz(); }
+    function startQuiz() { qSet = []; QUIZ_DATA.forEach(p => { ['nom','acc','dat','gen'].forEach(c => { qSet.push({ v: PRONOUNS[p.idx][c], s: p[c].s, t: p[c].t, pIdx: p.idx }); }); }); qSet.sort(()=>Math.random()-0.5); qSet = qSet.slice(0,10); qIdx=0; qScore=0; showQ(); }
+    function showQ() { answered = false; const q = qSet[qIdx]; document.getElementById("next-btn").style.display = "none"; document.getElementById("current-q").innerText = qIdx+1; document.getElementById("sentence").innerText = q.s.replace("___", "_______"); document.getElementById("translation").innerText = q.t; const container = document.getElementById("options"); container.innerHTML = ""; const cases = [{l:"Nef.", k:"nom"}, {l:"Þol.", k:"acc"}, {l:"Þág.", k:"dat"}, {l:"Eig.", k:"gen"}]; cases.forEach(c => { const btn = document.createElement("button"); btn.className = "opt"; const val = PRONOUNS[q.pIdx][c.k]; btn.innerHTML = `<strong>${val}</strong> (${c.l})`; btn.onclick = () => { if(answered) return; answered = true; if(val === q.v) { btn.classList.add("correct"); qScore++; } else { btn.classList.add("wrong"); document.querySelectorAll(".opt").forEach(b => { if(b.innerText.startsWith(q.v)) b.classList.add("correct"); }); } document.getElementById("sentence").innerHTML = q.s.replace("___", `<span style="color:var(--green); text-decoration:underline;">${q.v}</span>`); document.getElementById("next-btn").style.display = "block"; }; container.appendChild(btn); }); }
+    function nextQuestion() { qIdx++; if(qIdx>=10) { saveS(qScore, 10); alert(`Koniec! Wynik: ${qScore}/10`); exitQuiz(); } else showQ(); }
+    function exitQuiz() { toggleView('results'); }
+    function saveS(s, t) { let h = JSON.parse(localStorage.getItem('isl_final_v2') || '[]'); h.unshift({ s, t, d: new Date().toLocaleString('pl-PL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) }); localStorage.setItem('isl_final_v2', JSON.stringify(h.slice(0,10))); }
+    function renderResults() { const h = JSON.parse(localStorage.getItem('isl_final_v2') || '[]'); document.getElementById('results-body').innerHTML = h.length ? h.map(r => `<tr><td>${r.d}</td><td>${r.s}/${r.t}</td><td style="color:${r.s>=7?'var(--green)':'var(--red)'}">${Math.round(r.s/r.t*100)}%</td></tr>`).join('') : '<tr><td colspan="3">Brak wyników</td></tr>'; }
+    renderTable();
+</script>
+</body>
 </html>
