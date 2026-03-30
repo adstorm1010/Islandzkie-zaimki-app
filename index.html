@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fornafn - Islandzkie Zaimki</title><style>
+:root {
+    --bg-color: #0f111a;
+    --card-bg: #1a1d2b;
+    --text-main: #fff;
+    --text-dim: #8b949e;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --green: #22c55e;
+    --orange: #f97316;
+    --red: #ef4444;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: sans-serif;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+}
+
+button {
+    padding: 15px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+}
+
+.opt {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 10px auto;
+    background: #242938;
+    color: white;
+}
+
+.correct { background: var(--green); }
+.wrong { background: var(--red); }
+
+#sentence { font-size: 22px; }
+#translation { color: var(--text-dim); }
+</style></head><body><h1>Islandzki Quiz</h1><div id="start">
+<button onclick="startQuiz()">Rozpocznij test</button>
+</div><div id="quiz" style="display:none;">
+<p id="counter"></p><h2 id="sentence"></h2>
+<p id="translation"></p><div id="options"></div><button onclick="next()">Dalej</button>
+
+</div><div id="result" style="display:none;">
+<h2 id="score"></h2>
+<button onclick="location.reload()">Jeszcze raz</button>
+</div><script>
+
+const DATA = [
+{pl:"ja", nom:"ég", acc:"mig", dat:"mér", gen:"mín", ex_is:"Hann sér ___", ex_pl:"On widzi mnie"},
+{pl:"ty", nom:"þú", acc:"þig", dat:"þér", gen:"þín", ex_is:"Ég elska ___", ex_pl:"Ja kocham ciebie"},
+{pl:"on", nom:"hann", acc:"hann", dat:"honum", gen:"hans", ex_is:"Ég sé ___", ex_pl:"Widzę go"},
+{pl:"ona", nom:"hún", acc:"hana", dat:"henni", gen:"hennar", ex_is:"Ég þekki ___", ex_pl:"Znam ją"},
+{pl:"my", nom:"við", acc:"okkur", dat:"okkur", gen:"okkar", ex_is:"Þeir sjá ___", ex_pl:"Oni widzą nas"},
+{pl:"wy", nom:"þið", acc:"ykkur", dat:"ykkur", gen:"ykkar", ex_is:"Ég sakna ___", ex_pl:"Tęsknię za wami"}
+];
+
+let questions = [];
+let index = 0;
+let score = 0;
+
+function startQuiz() {
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+questions = [];
+
+DATA.forEach(p => {
+["nom","acc","dat","gen"].forEach(c => {
+questions.push({p,c});
+});
+});
+
+questions.sort(()=>Math.random()-0.5);
+questions = questions.slice(0,20);
+
+showQuestion();
+}
+
+function showQuestion() {
+const q = questions[index];
+const p = q.p;
+
+document.getElementById("counter").innerText = (index+1)+"/20";
+
+document.getElementById("sentence").innerText = p.ex_is.replace("___","_____");
+document.getElementById("translation").innerText = p.ex_pl;
+
+const options = [
+{label:"Mianownik (Nefnifall)", value:p.nom},
+{label:"Biernik (Þolfall)", value:p.acc},
+{label:"Celownik (Þágufall)", value:p.dat},
+{label:"Dopełniacz (Eignarfall)", value:p.gen},
+];
+
+const container = document.getElementById("options");
+container.innerHTML="";
+
+options.forEach(o=>{
+const btn = document.createElement("button");
+btn.className="opt";
+btn.innerText = o.value + " — " + o.label;
+
+btn.onclick = ()=>{
+if(o.value===p[q.c]){
+btn.classList.add("correct");
+score++;
+} else {
+btn.classList.add("wrong");
+}
+};
+
+container.appendChild(btn);
+});
+}
+
+function next(){
+index++;
+if(index>=20){
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+document.getElementById("score").innerText = "Wynik: "+score+"/20";
+} else {
+showQuestion();
+}
+}
+
+</script></body>
+</html>
